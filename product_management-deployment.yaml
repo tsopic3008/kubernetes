@@ -1,0 +1,50 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: product-management
+  namespace: tscore
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: product-management
+  template:
+    metadata:
+      labels:
+        app: product-management
+    spec:
+      initContainers:
+        - name: wait-for-mssql
+          image: busybox:1.36
+          command: ['sh', '-c']
+          args:
+            - |
+              echo "Waiting for mssql:1433 to be reachable...";
+              until nc -z mssql 1433; do
+                echo "  ...still waiting";
+                sleep 2;
+              done
+              echo "MSSQL is reachable. Sleeping a bit more...";
+              sleep 8
+      containers:
+        - name: product-management
+          image: docker.io/tsopic123/product_management:1.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8980
+          env:            
+            - name: QUARKUS_HTTP_PORT
+              value: "8980"           
+            - name: QUARKUS_DATASOURCE_JDBC_URL
+              value: "jdbc:sqlserver://mssql:1433;databaseName=tscore_productmanagement;encrypt=true;trustServerCertificate=true"
+
+            - name: QUARKUS_DATASOURCE_USERNAME
+              value: "sa"
+            - name: QUARKUS_DATASOURCE_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: mssql-secret
+                  key: SA_PASSWORD
+            - name: QUARKUS_HIBERNATE_ORM_DATABASE_GENERATION
+              value: "none"
+

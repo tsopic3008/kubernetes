@@ -1,0 +1,22 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: whitecomm-frontend
+  namespace: tscore
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: whitecomm-frontend
+  template:
+    metadata:
+      labels:
+        app: whitecomm-frontend
+    spec:
+      containers:
+        - name: web
+          image: docker.io/tsopic123/whitecomm-frontend:1.0.6
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 80
+
