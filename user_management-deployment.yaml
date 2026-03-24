@@ -47,7 +47,10 @@ spec:
             - name: QUARKUS_OIDC_CLIENT_ID
               value: "tscore"
             - name: QUARKUS_OIDC_CREDENTIALS_SECRET
-              value: "qwU7AIE7ufTMjGjvspVyP6G3e1AGMfQs"
+              valueFrom:
+                secretKeyRef:
+                  name: keycloak-client-secret
+                  key: CLIENT_SECRET
             - name: QUARKUS_OIDC_APPLICATION_TYPE
               value: "service"
             - name: QUARKUS_OIDC_TOKEN_ISSUER
@@ -75,6 +78,9 @@ spec:
             - name: KEYCLOAK_CLIENT_ID
               value: "tscore"
             - name: KEYCLOAK_CLIENT_SECRET
-              value: "qwU7AIE7ufTMjGjvspVyP6G3e1AGMfQs"
+              valueFrom:
+                secretKeyRef:
+                  name: keycloak-client-secret
+                  key: CLIENT_SECRET
             - name: QUARKUS_REST_CLIENT_MAILING_SERVICE_URL
               value: "http://mailing-service:9090"
